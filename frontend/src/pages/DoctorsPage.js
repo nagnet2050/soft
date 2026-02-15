@@ -253,7 +253,7 @@ const DoctorsPage = () => {
                 <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
                   <div className="flex justify-between text-sm">
                     <span className="text-slate-500">{t('consultationFee')}</span>
-                    <span className="font-semibold">{doctor.consultation_fee} {language === 'ar' ? 'ر.س' : 'SAR'}</span>
+                    <span className="font-semibold">{doctor.consultation_fee} {language === 'ar' ? 'ج.م' : 'EGP'}</span>
                   </div>
                   {hasRole('admin', 'accountant') && (
                     <div className="flex justify-between text-sm mt-2">

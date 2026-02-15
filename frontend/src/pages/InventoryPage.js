@@ -304,7 +304,7 @@ const InventoryPage = () => {
                         {item.quantity} {getUnitLabel(item.unit)}
                       </span>
                     </TableCell>
-                    <TableCell>{item.price} {language === 'ar' ? 'ر.س' : 'SAR'}</TableCell>
+                    <TableCell>{item.price} {language === 'ar' ? 'ج.م' : 'EGP'}</TableCell>
                     <TableCell>
                       {item.expiry_date ? (
                         <span className={isExpiringSoon(item) ? 'text-red-600 font-semibold' : ''}>

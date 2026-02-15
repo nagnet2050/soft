@@ -161,7 +161,7 @@ const FinancePage = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-500 dark:text-slate-400">{t('totalRevenue')}</p>
-                <p className="text-2xl font-bold text-emerald-600">{stats.totalRevenue.toLocaleString()} {language === 'ar' ? 'ر.س' : 'SAR'}</p>
+                <p className="text-2xl font-bold text-emerald-600">{stats.totalRevenue.toLocaleString()} {language === 'ar' ? 'ج.م' : 'EGP'}</p>
               </div>
               <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
                 <TrendingUp className="w-6 h-6 text-emerald-600" />
@@ -175,7 +175,7 @@ const FinancePage = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-500 dark:text-slate-400">{language === 'ar' ? 'مبالغ معلقة' : 'Pending Amount'}</p>
-                <p className="text-2xl font-bold text-amber-600">{stats.pendingAmount.toLocaleString()} {language === 'ar' ? 'ر.س' : 'SAR'}</p>
+                <p className="text-2xl font-bold text-amber-600">{stats.pendingAmount.toLocaleString()} {language === 'ar' ? 'ج.م' : 'EGP'}</p>
               </div>
               <div className="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
                 <DollarSign className="w-6 h-6 text-amber-600" />
@@ -265,7 +265,7 @@ const FinancePage = () => {
                     <TableCell className="font-medium">{index + 1}</TableCell>
                     <TableCell>{invoice.patient_name}</TableCell>
                     <TableCell className="font-semibold">
-                      {invoice.total.toLocaleString()} {language === 'ar' ? 'ر.س' : 'SAR'}
+                      {invoice.total.toLocaleString()} {language === 'ar' ? 'ج.م' : 'EGP'}
                     </TableCell>
                     <TableCell>
                       <Badge className={invoice.status === 'paid' 
@@ -418,19 +418,19 @@ const FinancePage = () => {
             <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg space-y-2">
               <div className="flex justify-between">
                 <span className="text-slate-500">{t('subtotal')}</span>
-                <span>{calculateSubtotal().toLocaleString()} {language === 'ar' ? 'ر.س' : 'SAR'}</span>
+                <span>{calculateSubtotal().toLocaleString()} {language === 'ar' ? 'ج.م' : 'EGP'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">{t('tax')}</span>
-                <span>{parseFloat(formData.tax || 0).toLocaleString()} {language === 'ar' ? 'ر.س' : 'SAR'}</span>
+                <span>{parseFloat(formData.tax || 0).toLocaleString()} {language === 'ar' ? 'ج.م' : 'EGP'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500">{t('discount')}</span>
-                <span>-{parseFloat(formData.discount || 0).toLocaleString()} {language === 'ar' ? 'ر.س' : 'SAR'}</span>
+                <span>-{parseFloat(formData.discount || 0).toLocaleString()} {language === 'ar' ? 'ج.م' : 'EGP'}</span>
               </div>
               <div className="flex justify-between pt-2 border-t font-bold text-lg">
                 <span>{t('total')}</span>
-                <span className="text-blue-600">{calculateTotal().toLocaleString()} {language === 'ar' ? 'ر.س' : 'SAR'}</span>
+                <span className="text-blue-600">{calculateTotal().toLocaleString()} {language === 'ar' ? 'ج.م' : 'EGP'}</span>
               </div>
             </div>
 

@@ -71,7 +71,7 @@ const Dashboard = () => {
     },
     {
       title: t('totalRevenue'),
-      value: `${(stats?.total_revenue || 0).toLocaleString()} ${language === 'ar' ? 'ر.س' : 'SAR'}`,
+      value: `${(stats?.total_revenue || 0).toLocaleString()} ${language === 'ar' ? 'ج.م' : 'EGP'}`,
       icon: DollarSign,
       color: 'bg-purple-500',
       link: '/finance'
