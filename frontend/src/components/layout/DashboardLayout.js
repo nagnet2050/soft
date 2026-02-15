@@ -41,7 +41,7 @@ const DashboardLayout = () => {
     { path: '/inventory', icon: Package, label: t('inventory'), roles: ['admin', 'accountant'] },
     { path: '/finance', icon: DollarSign, label: t('finance'), roles: ['admin', 'accountant', 'receptionist'] },
     { path: '/ai-assistant', icon: Bot, label: t('aiAssistant'), roles: ['admin', 'doctor'] },
-    { path: '/users', icon: Settings, label: t('settings'), roles: ['admin'] },
+    { path: '/settings', icon: Settings, label: t('settings'), roles: ['admin'] },
   ];
 
   const filteredNavItems = navItems.filter(item => item.roles.includes(user?.role));
