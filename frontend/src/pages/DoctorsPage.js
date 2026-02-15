@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Checkbox } from '../components/ui/checkbox';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { toast } from 'sonner';
-import { Plus, Search, Edit, Trash2, Stethoscope, Phone, Mail, Clock } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Stethoscope, Phone, Mail, Clock, Upload, Camera } from 'lucide-react';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
