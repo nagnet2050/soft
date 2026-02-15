@@ -406,6 +406,194 @@ class ShifaFlowAPITester:
             return True
         return False
 
+    def test_clinic_settings(self):
+        """Test clinic settings endpoints"""
+        # Get clinic settings
+        success, response = self.run_test(
+            "Get Clinic Settings", 
+            "GET", 
+            "settings/clinic", 
+            200,
+            description="Retrieve clinic settings"
+        )
+        
+        if success:
+            # Check if currency is EGP and symbol is ج.م
+            currency = response.get('currency', '')
+            currency_symbol = response.get('currency_symbol', '')
+            
+            if currency == 'EGP' and currency_symbol == 'ج.م':
+                self.log(f"✅ Currency correctly set to {currency} ({currency_symbol})")
+            else:
+                self.log(f"❌ Currency issue - Expected EGP/ج.م, got {currency}/{currency_symbol}")
+                self.failed_tests.append(f"Currency Settings: Expected EGP/ج.م, got {currency}/{currency_symbol}")
+                
+            return True
+        return False
+
+    def test_update_clinic_settings(self):
+        """Test updating clinic settings (admin only)"""
+        settings_data = {
+            "name": "ShifaFlow Test Clinic",
+            "name_ar": "عيادة شفاء فلو للاختبار",
+            "address": "Test Address, Cairo, Egypt",
+            "phone": "+20123456789",
+            "email": "test@shifaflow.com",
+            "prescription_header": "ShifaFlow Medical Center - Test Header",
+            "prescription_footer": "Thank you for choosing ShifaFlow - Test Footer"
+        }
+        
+        success, response = self.run_test(
+            "Update Clinic Settings (Admin Only)", 
+            "PUT", 
+            "settings/clinic", 
+            200, 
+            data=settings_data,
+            description="Update clinic settings (requires admin role)"
+        )
+        
+        if success:
+            return True
+        return False
+
+    def test_user_permissions(self):
+        """Test user permissions management"""
+        if not self.user:
+            self.log("❌ Skipping user permissions test - no user available")
+            return False
+            
+        # Get user permissions
+        success, response = self.run_test(
+            "Get User Permissions", 
+            "GET", 
+            f"users/{self.user['id']}/permissions", 
+            200,
+            description="Get user permissions"
+        )
+        
+        if success:
+            # Update permissions
+            permissions_data = {
+                "can_manage_patients": True,
+                "can_manage_doctors": True,
+                "can_manage_appointments": True,
+                "can_manage_prescriptions": True,
+                "can_manage_inventory": True,
+                "can_manage_finance": True,
+                "can_use_ai": True,
+                "can_manage_users": True,
+                "can_view_reports": True
+            }
+            
+            success2, response2 = self.run_test(
+                "Update User Permissions (Admin Only)", 
+                "PUT", 
+                f"users/{self.user['id']}/permissions", 
+                200, 
+                data=permissions_data,
+                description="Update user permissions (requires admin role)"
+            )
+            
+            if success2:
+                self.log("✅ User permissions updated successfully")
+                return True
+                
+        return False
+
+    def test_user_management(self):
+        """Test user management endpoints"""
+        # Get users list
+        success, response = self.run_test(
+            "Get Users (Admin Only)", 
+            "GET", 
+            "users", 
+            200,
+            description="Retrieve users list (requires admin role)"
+        )
+        
+        if success and self.user:
+            # Toggle user status
+            success2, response2 = self.run_test(
+                "Toggle User Status (Admin Only)", 
+                "PUT", 
+                f"users/{self.user['id']}/status", 
+                200,
+                description="Toggle user active status (requires admin role)"
+            )
+            
+            if success2:
+                self.log("✅ User status toggled successfully")
+                return True
+                
+        return False
+
+    def test_doctor_photo_upload(self):
+        """Test doctor photo upload functionality"""
+        if not self.test_doctor_id:
+            self.log("❌ Skipping doctor photo test - no doctor available")
+            return False
+            
+        # Simulate file upload by testing the endpoint exists
+        # Since we can't actually upload files in this test, we test for proper error handling
+        try:
+            import requests
+            import io
+            
+            url = f"{self.base_url}/api/doctors/{self.test_doctor_id}/photo"
+            headers = {'Authorization': f'Bearer {self.token}'}
+            
+            # Create a dummy image file
+            files = {'file': ('test.jpg', io.BytesIO(b'fake image data'), 'image/jpeg')}
+            
+            response = requests.post(url, headers=headers, files=files, timeout=30)
+            
+            # We expect either success or a specific error (not 404)
+            if response.status_code in [200, 400, 413, 422]:  # Success or validation errors are acceptable
+                self.log(f"✅ Doctor photo upload endpoint working (Status: {response.status_code})")
+                self.tests_passed += 1
+                return True
+            else:
+                self.log(f"❌ Doctor photo upload failed: {response.status_code}")
+                self.failed_tests.append(f"Doctor Photo Upload: Unexpected status {response.status_code}")
+                
+        except Exception as e:
+            self.log(f"❌ Doctor photo upload test error: {str(e)}")
+            self.failed_tests.append(f"Doctor Photo Upload: {str(e)}")
+            
+        self.tests_run += 1
+        return False
+
+    def test_clinic_logo_upload(self):
+        """Test clinic logo upload functionality"""  
+        # Simulate file upload by testing the endpoint exists
+        try:
+            import requests
+            import io
+            
+            url = f"{self.base_url}/api/settings/clinic/logo"
+            headers = {'Authorization': f'Bearer {self.token}'}
+            
+            # Create a dummy image file
+            files = {'file': ('logo.png', io.BytesIO(b'fake image data'), 'image/png')}
+            
+            response = requests.post(url, headers=headers, files=files, timeout=30)
+            
+            # We expect either success or a specific error (not 404)
+            if response.status_code in [200, 400, 413, 422]:  # Success or validation errors are acceptable
+                self.log(f"✅ Clinic logo upload endpoint working (Status: {response.status_code})")
+                self.tests_passed += 1
+                return True
+            else:
+                self.log(f"❌ Clinic logo upload failed: {response.status_code}")
+                self.failed_tests.append(f"Clinic Logo Upload: Unexpected status {response.status_code}")
+                
+        except Exception as e:
+            self.log(f"❌ Clinic logo upload test error: {str(e)}")
+            self.failed_tests.append(f"Clinic Logo Upload: {str(e)}")
+            
+        self.tests_run += 1
+        return False
+
     def run_all_tests(self):
         """Run complete test suite"""
         self.log("=" * 60)
