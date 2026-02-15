@@ -105,6 +105,11 @@ const PrescriptionsPage = () => {
   const handlePrint = () => {
     const content = printRef.current;
     const printWindow = window.open('', '_blank');
+    const logoHtml = clinicSettings?.logo ? `<img src="${clinicSettings.logo}" alt="Logo" style="max-height: 80px; margin-bottom: 10px;" />` : '';
+    const clinicName = language === 'ar' ? (clinicSettings?.name_ar || 'شفاء فلو') : (clinicSettings?.name || 'ShifaFlow');
+    const headerText = clinicSettings?.prescription_header || '';
+    const footerText = clinicSettings?.prescription_footer || '';
+    
     printWindow.document.write(`
       <html>
         <head>
@@ -113,6 +118,8 @@ const PrescriptionsPage = () => {
             body { font-family: 'Cairo', Arial, sans-serif; padding: 40px; direction: ${language === 'ar' ? 'rtl' : 'ltr'}; }
             .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #2563eb; padding-bottom: 20px; }
             .header h1 { color: #2563eb; margin: 0; }
+            .header-text { color: #64748b; font-size: 14px; margin-top: 10px; }
+            .logo { max-height: 80px; margin-bottom: 10px; }
             .info { display: flex; justify-content: space-between; margin-bottom: 20px; }
             .info-item { margin-bottom: 10px; }
             .label { font-weight: bold; color: #64748b; }
