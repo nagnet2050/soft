@@ -116,7 +116,7 @@ const AIAssistantPage = () => {
               <SelectValue placeholder={language === 'ar' ? 'اختر مريض للسياق (اختياري)' : 'Select patient for context (optional)'} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">{language === 'ar' ? 'بدون سياق مريض' : 'No patient context'}</SelectItem>
+              <SelectItem value="none">{language === 'ar' ? 'بدون سياق مريض' : 'No patient context'}</SelectItem>
               {patients.map(p => (
                 <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
               ))}
