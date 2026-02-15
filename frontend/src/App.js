@@ -13,6 +13,7 @@ import InventoryPage from './pages/InventoryPage';
 import FinancePage from './pages/FinancePage';
 import AIAssistantPage from './pages/AIAssistantPage';
 import SettingsPage from './pages/SettingsPage';
+import UsersPage from './pages/UsersPage';
 import './App.css';
 
 const ProtectedRoute = ({ children, roles }) => {
@@ -66,6 +67,11 @@ function AppRoutes() {
         <Route path="inventory" element={<InventoryPage />} />
         <Route path="finance" element={<FinancePage />} />
         <Route path="ai-assistant" element={<AIAssistantPage />} />
+        <Route path="users" element={
+          <ProtectedRoute roles={['admin']}>
+            <UsersPage />
+          </ProtectedRoute>
+        } />
         <Route path="settings" element={
           <ProtectedRoute roles={['admin']}>
             <SettingsPage />
