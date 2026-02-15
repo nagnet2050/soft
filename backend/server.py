@@ -1033,6 +1033,20 @@ async def get_public_clinic_info():
         "logo": settings.get("logo")
     }
 
+@api_router.get("/public/users-list")
+async def get_public_users_list():
+    """Public endpoint to get users list for login dropdown - no auth required"""
+    users = await db.users.find({"is_active": True}, {"_id": 0, "password_hash": 0}).to_list(100)
+    return [
+        {
+            "id": u.get("id"),
+            "name": u.get("name"),
+            "email": u.get("email"),
+            "role": u.get("role")
+        }
+        for u in users
+    ]
+
 # ==================== CLINIC SETTINGS ROUTES ====================
 
 @api_router.get("/settings/clinic")
