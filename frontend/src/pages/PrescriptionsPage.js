@@ -127,11 +127,18 @@ const PrescriptionsPage = () => {
             .medicines th, .medicines td { border: 1px solid #e2e8f0; padding: 12px; text-align: ${language === 'ar' ? 'right' : 'left'}; }
             .medicines th { background: #f1f5f9; }
             .footer { margin-top: 40px; text-align: center; color: #64748b; font-size: 12px; }
+            .footer-text { color: #64748b; font-size: 12px; margin-top: 20px; text-align: center; }
             .signature { margin-top: 60px; text-align: ${language === 'ar' ? 'left' : 'right'}; }
           </style>
         </head>
         <body>
+          <div class="header">
+            ${logoHtml}
+            <h1>${clinicName}</h1>
+            ${headerText ? `<p class="header-text">${headerText}</p>` : ''}
+          </div>
           ${content.innerHTML}
+          ${footerText ? `<p class="footer-text">${footerText}</p>` : ''}
         </body>
       </html>
     `);
