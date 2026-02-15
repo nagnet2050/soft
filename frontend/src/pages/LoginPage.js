@@ -106,10 +106,14 @@ const LoginPage = () => {
 
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center justify-center gap-3 mb-8">
-            <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center">
-              <Activity className="w-7 h-7 text-white" />
-            </div>
-            <span className="text-2xl font-bold text-slate-900 dark:text-white">{t('appName')}</span>
+            {clinicSettings?.logo ? (
+              <img src={clinicSettings.logo} alt="Clinic Logo" className="w-12 h-12 object-contain rounded-xl" />
+            ) : (
+              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center">
+                <Activity className="w-7 h-7 text-white" />
+              </div>
+            )}
+            <span className="text-2xl font-bold text-slate-900 dark:text-white">{clinicName}</span>
           </div>
 
           <Card className="border-0 shadow-xl">
