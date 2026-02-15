@@ -72,10 +72,14 @@ const DashboardLayout = () => {
       {/* Logo */}
       <div className="p-6 border-b border-slate-200 dark:border-slate-800">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-            <Activity className="w-6 h-6 text-white" />
-          </div>
-          <span className="text-xl font-bold text-slate-900 dark:text-white">{t('appName')}</span>
+          {clinicSettings?.logo ? (
+            <img src={clinicSettings.logo} alt="Logo" className="w-10 h-10 object-contain rounded-xl" />
+          ) : (
+            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+              <Activity className="w-6 h-6 text-white" />
+            </div>
+          )}
+          <span className="text-xl font-bold text-slate-900 dark:text-white">{clinicName}</span>
         </div>
       </div>
 
