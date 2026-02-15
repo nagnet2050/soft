@@ -156,8 +156,12 @@ const DashboardLayout = () => {
           {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </Button>
         <div className="flex items-center gap-2 ms-3">
-          <Activity className="w-6 h-6 text-blue-600" />
-          <span className="font-bold text-slate-900 dark:text-white">{t('appName')}</span>
+          {clinicSettings?.logo ? (
+            <img src={clinicSettings.logo} alt="Logo" className="w-6 h-6 object-contain rounded" />
+          ) : (
+            <Activity className="w-6 h-6 text-blue-600" />
+          )}
+          <span className="font-bold text-slate-900 dark:text-white">{clinicName}</span>
         </div>
       </div>
 
