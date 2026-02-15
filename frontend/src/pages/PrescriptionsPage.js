@@ -25,7 +25,16 @@ const PrescriptionsPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [viewOpen, setViewOpen] = useState(false);
   const [selectedPrescription, setSelectedPrescription] = useState(null);
+  const [selectedTemplate, setSelectedTemplate] = useState('classic');
   const printRef = useRef();
+  
+  // Prescription templates
+  const templates = [
+    { id: 'classic', nameAr: 'كلاسيكي', nameEn: 'Classic', icon: '📋' },
+    { id: 'modern', nameAr: 'عصري', nameEn: 'Modern', icon: '✨' },
+    { id: 'elegant', nameAr: 'أنيق', nameEn: 'Elegant', icon: '💎' },
+    { id: 'minimal', nameAr: 'بسيط', nameEn: 'Minimal', icon: '📄' },
+  ];
   
   const [formData, setFormData] = useState({
     patient_id: '',
