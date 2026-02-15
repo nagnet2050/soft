@@ -215,6 +215,7 @@ const PatientsPage = () => {
                 <TableRow>
                   <TableHead>{t('patientName')}</TableHead>
                   <TableHead>{t('phone')}</TableHead>
+                  <TableHead>{t('address')}</TableHead>
                   <TableHead>{t('age')}</TableHead>
                   <TableHead>{t('gender')}</TableHead>
                   <TableHead>{t('bloodType')}</TableHead>
@@ -237,6 +238,16 @@ const PatientsPage = () => {
                         <Phone className="w-4 h-4 text-slate-400" />
                         {patient.phone}
                       </div>
+                    </TableCell>
+                    <TableCell>
+                      {patient.address ? (
+                        <div className="flex items-center gap-2">
+                          <MapPin className="w-4 h-4 text-slate-400" />
+                          <span className="truncate max-w-[150px]">{patient.address}</span>
+                        </div>
+                      ) : (
+                        <span className="text-slate-400">-</span>
+                      )}
                     </TableCell>
                     <TableCell>{patient.age}</TableCell>
                     <TableCell>
@@ -392,7 +403,7 @@ const PatientsPage = () => {
           {selectedPatient && (
             <div className="space-y-6">
               {/* Patient Info */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
                   <p className="text-xs text-slate-500 dark:text-slate-400">{t('patientName')}</p>
                   <p className="font-medium">{selectedPatient.name}</p>
@@ -408,6 +419,13 @@ const PatientsPage = () => {
                 <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
                   <p className="text-xs text-slate-500 dark:text-slate-400">{t('bloodType')}</p>
                   <p className="font-medium">{selectedPatient.blood_type || '-'}</p>
+                </div>
+                <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-lg md:col-span-2">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('address')}</p>
+                  <p className="font-medium flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-slate-400" />
+                    {selectedPatient.address || '-'}
+                  </p>
                 </div>
               </div>
 
