@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Badge } from '../components/ui/badge';
 import { toast } from 'sonner';
-import { Plus, FileText, Printer, Eye, Trash2, Pill, Clock } from 'lucide-react';
+import { Plus, FileText, Printer, Eye, Trash2, Pill, Clock, Palette, Stethoscope, Phone, MapPin, Mail, Calendar, User } from 'lucide-react';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
