@@ -19,7 +19,8 @@ import {
   Menu,
   X,
   Languages,
-  Activity
+  Activity,
+  UserCog
 } from 'lucide-react';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
@@ -62,6 +63,7 @@ const DashboardLayout = () => {
     { path: '/inventory', icon: Package, label: t('inventory'), roles: ['admin', 'accountant'] },
     { path: '/finance', icon: DollarSign, label: t('finance'), roles: ['admin', 'accountant', 'receptionist'] },
     { path: '/ai-assistant', icon: Bot, label: t('aiAssistant'), roles: ['admin', 'doctor'] },
+    { path: '/users', icon: UserCog, label: language === 'ar' ? 'المستخدمين' : 'Users', roles: ['admin'] },
     { path: '/settings', icon: Settings, label: t('settings'), roles: ['admin'] },
   ];
 
