@@ -582,80 +582,182 @@ const PrescriptionsPage = () => {
 
       {/* View Prescription Dialog */}
       <Dialog open={viewOpen} onOpenChange={setViewOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between">
               <span>{language === 'ar' ? 'الوصفة الطبية' : 'Prescription'}</span>
-              <Button variant="outline" size="sm" onClick={handlePrint} data-testid="print-prescription-btn">
-                <Printer className="w-4 h-4 me-2" />
-                {t('printPrescription')}
-              </Button>
+              <div className="flex items-center gap-2">
+                <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
+                  <SelectTrigger className="w-[140px]" data-testid="template-select">
+                    <Palette className="w-4 h-4 me-2" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {templates.map(t => (
+                      <SelectItem key={t.id} value={t.id}>
+                        <span>{t.icon} {language === 'ar' ? t.nameAr : t.nameEn}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button variant="default" size="sm" onClick={handlePrint} className="bg-blue-600 hover:bg-blue-700" data-testid="print-prescription-btn">
+                  <Printer className="w-4 h-4 me-2" />
+                  {t('printPrescription')}
+                </Button>
+              </div>
             </DialogTitle>
           </DialogHeader>
           
           {selectedPrescription && (
-            <div ref={printRef}>
-              <div className="header">
-                <h1>{t('appName')}</h1>
-                <p style={{color: '#64748b', marginTop: '5px'}}>{language === 'ar' ? 'نظام إدارة العيادات' : 'Clinic Management System'}</p>
+            <div className="space-y-6">
+              {/* Template Preview Cards */}
+              <div className="grid grid-cols-4 gap-3">
+                {templates.map((template) => (
+                  <button
+                    key={template.id}
+                    onClick={() => setSelectedTemplate(template.id)}
+                    className={`p-4 rounded-xl border-2 transition-all text-center ${
+                      selectedTemplate === template.id 
+                        ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/30' 
+                        : 'border-slate-200 dark:border-slate-700 hover:border-blue-300'
+                    }`}
+                    data-testid={`template-${template.id}`}
+                  >
+                    <span className="text-2xl mb-2 block">{template.icon}</span>
+                    <span className="text-sm font-medium">{language === 'ar' ? template.nameAr : template.nameEn}</span>
+                  </button>
+                ))}
               </div>
+              
+              {/* Preview */}
+              <div ref={printRef} className={`p-6 rounded-xl border-2 ${
+                selectedTemplate === 'classic' ? 'border-slate-800 bg-white' :
+                selectedTemplate === 'modern' ? 'border-purple-300 bg-gradient-to-br from-purple-50 to-blue-50' :
+                selectedTemplate === 'elegant' ? 'border-amber-300 bg-amber-50/30' :
+                'border-slate-300 bg-slate-50'
+              }`}>
+                {/* Header Preview */}
+                <div className={`text-center pb-4 mb-4 ${
+                  selectedTemplate === 'classic' ? 'border-b-2 border-slate-800' :
+                  selectedTemplate === 'modern' ? 'bg-gradient-to-r from-purple-500 to-blue-500 -mx-6 -mt-6 p-6 text-white rounded-t-lg' :
+                  selectedTemplate === 'elegant' ? 'border-b border-amber-400' :
+                  'border-b-2 border-slate-800'
+                }`}>
+                  {clinicSettings?.logo && (
+                    <img src={clinicSettings.logo} alt="Logo" className={`h-16 mx-auto mb-3 ${selectedTemplate === 'modern' ? 'bg-white p-2 rounded-lg' : ''}`} />
+                  )}
+                  <h2 className={`text-xl font-bold ${
+                    selectedTemplate === 'elegant' ? 'tracking-widest uppercase' : ''
+                  }`}>
+                    {language === 'ar' ? (clinicSettings?.name_ar || 'شفاء فلو') : (clinicSettings?.name || 'ShifaFlow')}
+                  </h2>
+                  {clinicSettings?.prescription_header && (
+                    <p className={`text-sm mt-1 ${selectedTemplate === 'modern' ? 'text-white/80' : 'text-slate-500'}`}>
+                      {clinicSettings.prescription_header}
+                    </p>
+                  )}
+                </div>
 
-              <div className="grid grid-cols-2 gap-4 mb-6 p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                <div>
-                  <p className="text-sm text-slate-500">{t('patientName')}</p>
-                  <p className="font-semibold">{selectedPrescription.patient_name}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-slate-500">{language === 'ar' ? 'الطبيب' : 'Doctor'}</p>
-                  <p className="font-semibold">{selectedPrescription.doctor_name}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-slate-500">{t('date')}</p>
-                  <p className="font-semibold">{new Date(selectedPrescription.created_at).toLocaleDateString()}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-slate-500">{t('diagnosis')}</p>
-                  <p className="font-semibold">{selectedPrescription.diagnosis}</p>
-                </div>
-              </div>
+                {/* Rx Symbol */}
+                {selectedTemplate !== 'minimal' && (
+                  <div className={`text-4xl font-bold text-center my-4 ${
+                    selectedTemplate === 'classic' ? 'text-blue-600' :
+                    selectedTemplate === 'modern' ? 'text-purple-500' :
+                    'text-amber-500'
+                  }`}>℞</div>
+                )}
 
-              <div className="mb-6">
-                <h3 className="font-semibold mb-3 flex items-center gap-2">
-                  <Pill className="w-5 h-5 text-blue-600" />
-                  {t('medicines')}
-                </h3>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t('medicineName')}</TableHead>
-                      <TableHead>{t('dosage')}</TableHead>
-                      <TableHead>{t('frequency')}</TableHead>
-                      <TableHead>{t('durationDays')}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {selectedPrescription.medicines?.map((med, index) => (
-                      <TableRow key={index}>
-                        <TableCell className="font-medium">{med.medicine_name}</TableCell>
-                        <TableCell>{med.dosage}</TableCell>
-                        <TableCell>{med.frequency}</TableCell>
-                        <TableCell>{med.duration}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-
-              {selectedPrescription.notes && (
-                <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
-                  <p className="text-sm font-medium text-blue-700 dark:text-blue-400 mb-1">{t('notes')}</p>
-                  <p>{selectedPrescription.notes}</p>
+                {/* Patient Info */}
+                <div className={`p-4 rounded-lg mb-4 ${
+                  selectedTemplate === 'classic' ? 'bg-slate-100' :
+                  selectedTemplate === 'modern' ? 'bg-white/60 backdrop-blur' :
+                  selectedTemplate === 'elegant' ? 'border border-amber-200' :
+                  'bg-slate-100'
+                }`}>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-xs text-slate-500 uppercase tracking-wide">{language === 'ar' ? 'اسم المريض' : 'Patient'}</p>
+                      <p className="font-semibold">{selectedPrescription.patient_name}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500 uppercase tracking-wide">{language === 'ar' ? 'الطبيب' : 'Doctor'}</p>
+                      <p className="font-semibold">{selectedPrescription.doctor_name}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500 uppercase tracking-wide">{t('date')}</p>
+                      <p className="font-semibold">{new Date(selectedPrescription.created_at).toLocaleDateString(language === 'ar' ? 'ar-EG' : 'en-US')}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-500 uppercase tracking-wide">{t('diagnosis')}</p>
+                      <p className="font-semibold">{selectedPrescription.diagnosis}</p>
+                    </div>
+                  </div>
                 </div>
-              )}
 
-              <div className="signature mt-8 pt-4 border-t">
-                <p className="text-sm text-slate-500">{language === 'ar' ? 'توقيع الطبيب' : "Doctor's Signature"}</p>
-                <p className="font-semibold mt-2">{selectedPrescription.doctor_name}</p>
+                {/* Medicines */}
+                <div className="mb-4">
+                  <h3 className={`font-semibold mb-3 flex items-center gap-2 ${
+                    selectedTemplate === 'modern' ? 'text-purple-600' :
+                    selectedTemplate === 'elegant' ? 'text-amber-600 uppercase tracking-widest text-sm' :
+                    'text-blue-600'
+                  }`}>
+                    <Pill className="w-5 h-5" />
+                    {language === 'ar' ? 'الأدوية الموصوفة' : 'Prescribed Medications'}
+                  </h3>
+                  <div className="overflow-hidden rounded-lg border">
+                    <Table>
+                      <TableHeader>
+                        <TableRow className={
+                          selectedTemplate === 'classic' ? 'bg-slate-800 text-white' :
+                          selectedTemplate === 'modern' ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white' :
+                          selectedTemplate === 'elegant' ? 'bg-slate-800' :
+                          'bg-slate-800'
+                        }>
+                          <TableHead className="text-white">#</TableHead>
+                          <TableHead className="text-white">{t('medicineName')}</TableHead>
+                          <TableHead className="text-white">{t('dosage')}</TableHead>
+                          <TableHead className="text-white">{t('frequency')}</TableHead>
+                          <TableHead className="text-white">{t('durationDays')}</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {selectedPrescription.medicines?.map((med, index) => (
+                          <TableRow key={index} className="bg-white">
+                            <TableCell>{index + 1}</TableCell>
+                            <TableCell className="font-medium">{med.medicine_name}</TableCell>
+                            <TableCell>{med.dosage || '-'}</TableCell>
+                            <TableCell>{med.frequency || '-'}</TableCell>
+                            <TableCell>{med.duration || '-'}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
+
+                {selectedPrescription.notes && (
+                  <div className={`p-4 rounded-lg ${
+                    selectedTemplate === 'classic' ? 'bg-yellow-50 border-l-4 border-yellow-400' :
+                    selectedTemplate === 'modern' ? 'bg-gradient-to-r from-orange-100 to-yellow-100' :
+                    selectedTemplate === 'elegant' ? 'border border-amber-300 bg-amber-50/50' :
+                    'bg-slate-100'
+                  }`}>
+                    <p className="text-sm font-medium mb-1">{t('notes')}</p>
+                    <p>{selectedPrescription.notes}</p>
+                  </div>
+                )}
+
+                {/* Signature */}
+                <div className={`mt-8 pt-4 ${language === 'ar' ? 'text-left' : 'text-right'}`}>
+                  <div className={`inline-block border-t-2 pt-2 min-w-[150px] ${
+                    selectedTemplate === 'modern' ? 'border-purple-500' :
+                    selectedTemplate === 'elegant' ? 'border-slate-800' :
+                    'border-slate-800'
+                  }`}>
+                    <p className="text-xs text-slate-500 uppercase tracking-wide">{language === 'ar' ? 'توقيع الطبيب' : "Doctor's Signature"}</p>
+                    <p className="font-semibold mt-1">{selectedPrescription.doctor_name}</p>
+                  </div>
+                </div>
               </div>
             </div>
           )}
