@@ -114,45 +114,244 @@ const PrescriptionsPage = () => {
   const handlePrint = () => {
     const content = printRef.current;
     const printWindow = window.open('', '_blank');
-    const logoHtml = clinicSettings?.logo ? `<img src="${clinicSettings.logo}" alt="Logo" style="max-height: 80px; margin-bottom: 10px;" />` : '';
+    const logoHtml = clinicSettings?.logo ? `<img src="${clinicSettings.logo}" alt="Logo" class="logo" />` : '';
     const clinicName = language === 'ar' ? (clinicSettings?.name_ar || 'شفاء فلو') : (clinicSettings?.name || 'ShifaFlow');
     const headerText = clinicSettings?.prescription_header || '';
     const footerText = clinicSettings?.prescription_footer || '';
+    const dir = language === 'ar' ? 'rtl' : 'ltr';
+    const textAlign = language === 'ar' ? 'right' : 'left';
+    const signatureAlign = language === 'ar' ? 'left' : 'right';
+    
+    // Get patient details
+    const patient = patients.find(p => p.id === selectedPrescription?.patient_id);
+    const doctor = doctors.find(d => d.id === selectedPrescription?.doctor_id);
+    
+    // Template styles
+    const templateStyles = {
+      classic: `
+        body { font-family: 'Cairo', 'Times New Roman', serif; background: #fff; color: #1a1a2e; }
+        .prescription-container { max-width: 800px; margin: 0 auto; padding: 40px; border: 3px double #1a1a2e; }
+        .header { text-align: center; border-bottom: 2px solid #1a1a2e; padding-bottom: 25px; margin-bottom: 25px; }
+        .logo { max-height: 90px; margin-bottom: 15px; }
+        .clinic-name { font-size: 32px; font-weight: bold; color: #1a1a2e; margin: 10px 0; letter-spacing: 2px; }
+        .rx-symbol { font-size: 48px; color: #0066cc; font-weight: bold; margin: 20px 0; font-family: serif; }
+        .patient-info { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 25px; }
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .info-item label { font-size: 12px; color: #666; display: block; margin-bottom: 3px; }
+        .info-item span { font-size: 16px; font-weight: 600; color: #1a1a2e; }
+        .medicines-section { margin: 30px 0; }
+        .section-title { font-size: 18px; font-weight: bold; color: #0066cc; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 8px; }
+        .medicine-table { width: 100%; border-collapse: collapse; }
+        .medicine-table th { background: #1a1a2e; color: white; padding: 12px; text-align: ${textAlign}; }
+        .medicine-table td { padding: 12px; border-bottom: 1px solid #ddd; }
+        .medicine-table tr:hover { background: #f8f9fa; }
+        .notes-section { background: #fff3cd; padding: 15px; border-radius: 8px; border-left: 4px solid #ffc107; margin-top: 20px; }
+        .signature-section { margin-top: 50px; text-align: ${signatureAlign}; }
+        .signature-line { border-top: 2px solid #1a1a2e; width: 200px; margin-top: 60px; display: inline-block; }
+        .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; color: #666; font-size: 12px; }
+      `,
+      modern: `
+        body { font-family: 'Cairo', 'Segoe UI', sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); color: #2d3436; }
+        .prescription-container { max-width: 800px; margin: 20px auto; padding: 0; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 35px; text-align: center; }
+        .logo { max-height: 80px; margin-bottom: 15px; background: white; padding: 10px; border-radius: 15px; }
+        .clinic-name { font-size: 28px; font-weight: bold; margin: 10px 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header-subtitle { opacity: 0.9; font-size: 14px; }
+        .rx-symbol { font-size: 42px; color: #667eea; font-weight: bold; margin: 25px 0; }
+        .content { padding: 35px; }
+        .patient-info { background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 25px; border-radius: 15px; margin-bottom: 25px; }
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .info-item { display: flex; align-items: center; gap: 12px; }
+        .info-item .icon { width: 40px; height: 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; }
+        .info-item label { font-size: 11px; color: #888; display: block; text-transform: uppercase; letter-spacing: 1px; }
+        .info-item span { font-size: 15px; font-weight: 600; color: #2d3436; }
+        .medicines-section { margin: 30px 0; }
+        .section-title { font-size: 18px; font-weight: bold; color: #667eea; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .section-title::before { content: '💊'; font-size: 24px; }
+        .medicine-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        .medicine-table th { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px; text-align: ${textAlign}; }
+        .medicine-table th:first-child { border-radius: ${language === 'ar' ? '0 12px 12px 0' : '12px 0 0 12px'}; }
+        .medicine-table th:last-child { border-radius: ${language === 'ar' ? '12px 0 0 12px' : '0 12px 12px 0'}; }
+        .medicine-table td { padding: 15px; background: #f8f9fa; }
+        .medicine-table tr td:first-child { border-radius: ${language === 'ar' ? '0 10px 10px 0' : '10px 0 0 10px'}; }
+        .medicine-table tr td:last-child { border-radius: ${language === 'ar' ? '10px 0 0 10px' : '0 10px 10px 0'}; }
+        .notes-section { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); padding: 20px; border-radius: 15px; margin-top: 25px; }
+        .signature-section { margin-top: 50px; text-align: ${signatureAlign}; }
+        .signature-line { border-top: 3px solid #667eea; width: 200px; margin-top: 60px; display: inline-block; border-radius: 2px; }
+        .footer { text-align: center; margin-top: 30px; padding: 20px; background: #f8f9fa; color: #666; font-size: 12px; }
+      `,
+      elegant: `
+        body { font-family: 'Cairo', 'Georgia', serif; background: #faf9f6; color: #2c3e50; }
+        .prescription-container { max-width: 800px; margin: 20px auto; padding: 50px; background: white; border: 1px solid #e8e4df; box-shadow: 0 10px 40px rgba(0,0,0,0.08); }
+        .header { text-align: center; border-bottom: 1px solid #d4af37; padding-bottom: 30px; margin-bottom: 30px; position: relative; }
+        .header::after { content: ''; position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); width: 100px; height: 3px; background: linear-gradient(90deg, transparent, #d4af37, transparent); }
+        .logo { max-height: 85px; margin-bottom: 15px; }
+        .clinic-name { font-size: 30px; font-weight: normal; color: #2c3e50; margin: 10px 0; letter-spacing: 4px; text-transform: uppercase; }
+        .header-subtitle { color: #d4af37; font-style: italic; font-size: 14px; }
+        .rx-symbol { font-size: 50px; color: #d4af37; font-family: 'Times New Roman', serif; margin: 25px 0; }
+        .patient-info { border: 1px solid #e8e4df; padding: 25px; margin-bottom: 30px; position: relative; }
+        .patient-info::before { content: 'Patient Information'; position: absolute; top: -12px; ${language === 'ar' ? 'right' : 'left'}: 20px; background: white; padding: 0 10px; color: #d4af37; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; }
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 10px; }
+        .info-item label { font-size: 11px; color: #888; display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        .info-item span { font-size: 16px; color: #2c3e50; font-weight: 500; }
+        .medicines-section { margin: 35px 0; }
+        .section-title { font-size: 14px; font-weight: normal; color: #d4af37; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 3px; border-bottom: 1px solid #e8e4df; padding-bottom: 10px; }
+        .medicine-table { width: 100%; border-collapse: collapse; }
+        .medicine-table th { background: #2c3e50; color: #d4af37; padding: 15px; text-align: ${textAlign}; font-weight: normal; text-transform: uppercase; letter-spacing: 1px; font-size: 12px; }
+        .medicine-table td { padding: 15px; border-bottom: 1px solid #e8e4df; }
+        .notes-section { border: 1px solid #d4af37; padding: 20px; margin-top: 25px; position: relative; background: #faf9f6; }
+        .notes-section::before { content: '📝 Notes'; position: absolute; top: -12px; ${language === 'ar' ? 'right' : 'left'}: 20px; background: white; padding: 0 10px; color: #d4af37; font-size: 12px; }
+        .signature-section { margin-top: 60px; text-align: ${signatureAlign}; }
+        .signature-line { border-top: 1px solid #2c3e50; width: 200px; margin-top: 70px; display: inline-block; }
+        .signature-label { font-size: 12px; color: #888; margin-top: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        .footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #e8e4df; color: #888; font-size: 11px; letter-spacing: 1px; }
+      `,
+      minimal: `
+        body { font-family: 'Cairo', 'Helvetica', sans-serif; background: #fff; color: #333; }
+        .prescription-container { max-width: 800px; margin: 0 auto; padding: 40px; }
+        .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .logo { max-height: 60px; }
+        .clinic-name { font-size: 24px; font-weight: 700; color: #333; }
+        .header-right { text-align: ${signatureAlign}; }
+        .rx-symbol { font-size: 36px; color: #333; font-weight: bold; margin: 20px 0; }
+        .patient-info { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px; padding: 20px; background: #f5f5f5; }
+        .info-item label { font-size: 10px; color: #666; display: block; margin-bottom: 3px; text-transform: uppercase; }
+        .info-item span { font-size: 14px; font-weight: 600; }
+        .medicines-section { margin: 25px 0; }
+        .section-title { font-size: 12px; font-weight: 700; color: #333; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px; }
+        .medicine-table { width: 100%; border-collapse: collapse; }
+        .medicine-table th { background: #333; color: white; padding: 12px; text-align: ${textAlign}; font-size: 11px; text-transform: uppercase; }
+        .medicine-table td { padding: 12px; border-bottom: 1px solid #eee; font-size: 14px; }
+        .notes-section { background: #f5f5f5; padding: 15px; margin-top: 20px; font-size: 14px; }
+        .signature-section { margin-top: 50px; text-align: ${signatureAlign}; }
+        .signature-line { border-top: 1px solid #333; width: 180px; margin-top: 50px; display: inline-block; }
+        .footer { text-align: center; margin-top: 30px; font-size: 11px; color: #999; }
+      `
+    };
     
     printWindow.document.write(`
       <html>
         <head>
-          <title>Prescription - ${selectedPrescription?.patient_name}</title>
+          <title>${language === 'ar' ? 'وصفة طبية' : 'Prescription'} - ${selectedPrescription?.patient_name}</title>
+          <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
           <style>
-            body { font-family: 'Cairo', Arial, sans-serif; padding: 40px; direction: ${language === 'ar' ? 'rtl' : 'ltr'}; }
-            .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #2563eb; padding-bottom: 20px; }
-            .header h1 { color: #2563eb; margin: 0; }
-            .header-text { color: #64748b; font-size: 14px; margin-top: 10px; }
-            .logo { max-height: 80px; margin-bottom: 10px; }
-            .info { display: flex; justify-content: space-between; margin-bottom: 20px; }
-            .info-item { margin-bottom: 10px; }
-            .label { font-weight: bold; color: #64748b; }
-            .medicines { width: 100%; border-collapse: collapse; margin-top: 20px; }
-            .medicines th, .medicines td { border: 1px solid #e2e8f0; padding: 12px; text-align: ${language === 'ar' ? 'right' : 'left'}; }
-            .medicines th { background: #f1f5f9; }
-            .footer { margin-top: 40px; text-align: center; color: #64748b; font-size: 12px; }
-            .footer-text { color: #64748b; font-size: 12px; margin-top: 20px; text-align: center; }
-            .signature { margin-top: 60px; text-align: ${language === 'ar' ? 'left' : 'right'}; }
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body { direction: ${dir}; }
+            ${templateStyles[selectedTemplate]}
+            @media print {
+              body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            }
           </style>
         </head>
         <body>
-          <div class="header">
-            ${logoHtml}
-            <h1>${clinicName}</h1>
-            ${headerText ? `<p class="header-text">${headerText}</p>` : ''}
+          <div class="prescription-container">
+            <div class="header">
+              ${selectedTemplate === 'minimal' ? `
+                <div class="header-left">
+                  ${logoHtml}
+                  <div>
+                    <div class="clinic-name">${clinicName}</div>
+                    ${headerText ? `<div style="font-size:12px;color:#666;">${headerText}</div>` : ''}
+                  </div>
+                </div>
+                <div class="header-right">
+                  <div style="font-size:12px;color:#666;">${language === 'ar' ? 'التاريخ' : 'Date'}</div>
+                  <div style="font-weight:600;">${new Date(selectedPrescription?.created_at).toLocaleDateString(language === 'ar' ? 'ar-EG' : 'en-US')}</div>
+                </div>
+              ` : `
+                ${logoHtml}
+                <div class="clinic-name">${clinicName}</div>
+                ${headerText ? `<div class="header-subtitle">${headerText}</div>` : ''}
+              `}
+            </div>
+            
+            ${selectedTemplate !== 'minimal' ? `<div class="rx-symbol">℞</div>` : ''}
+            
+            <div class="${selectedTemplate === 'minimal' ? '' : 'content'}">
+              <div class="patient-info">
+                <div class="info-grid">
+                  <div class="info-item">
+                    ${selectedTemplate === 'modern' ? '<div class="icon">👤</div>' : ''}
+                    <div>
+                      <label>${language === 'ar' ? 'اسم المريض' : 'Patient Name'}</label>
+                      <span>${selectedPrescription?.patient_name || '-'}</span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    ${selectedTemplate === 'modern' ? '<div class="icon">📅</div>' : ''}
+                    <div>
+                      <label>${language === 'ar' ? 'العمر' : 'Age'}</label>
+                      <span>${patient?.age || '-'} ${language === 'ar' ? 'سنة' : 'years'}</span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    ${selectedTemplate === 'modern' ? '<div class="icon">🩺</div>' : ''}
+                    <div>
+                      <label>${language === 'ar' ? 'الطبيب المعالج' : 'Doctor'}</label>
+                      <span>${selectedPrescription?.doctor_name || '-'}</span>
+                    </div>
+                  </div>
+                  <div class="info-item">
+                    ${selectedTemplate === 'modern' ? '<div class="icon">📋</div>' : ''}
+                    <div>
+                      <label>${language === 'ar' ? 'التشخيص' : 'Diagnosis'}</label>
+                      <span>${selectedPrescription?.diagnosis || '-'}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="medicines-section">
+                <div class="section-title">${language === 'ar' ? 'الأدوية الموصوفة' : 'Prescribed Medications'}</div>
+                <table class="medicine-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>${language === 'ar' ? 'اسم الدواء' : 'Medicine'}</th>
+                      <th>${language === 'ar' ? 'الجرعة' : 'Dosage'}</th>
+                      <th>${language === 'ar' ? 'التكرار' : 'Frequency'}</th>
+                      <th>${language === 'ar' ? 'المدة' : 'Duration'}</th>
+                      <th>${language === 'ar' ? 'التعليمات' : 'Instructions'}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${selectedPrescription?.medicines?.map((med, i) => `
+                      <tr>
+                        <td>${i + 1}</td>
+                        <td style="font-weight:600;">${med.medicine_name}</td>
+                        <td>${med.dosage || '-'}</td>
+                        <td>${med.frequency || '-'}</td>
+                        <td>${med.duration || '-'}</td>
+                        <td>${med.instructions || '-'}</td>
+                      </tr>
+                    `).join('') || ''}
+                  </tbody>
+                </table>
+              </div>
+              
+              ${selectedPrescription?.notes ? `
+                <div class="notes-section">
+                  <strong>${language === 'ar' ? 'ملاحظات: ' : 'Notes: '}</strong>
+                  ${selectedPrescription.notes}
+                </div>
+              ` : ''}
+              
+              <div class="signature-section">
+                <div class="signature-line"></div>
+                <div class="signature-label">${language === 'ar' ? 'توقيع الطبيب' : "Doctor's Signature"}</div>
+                <div style="margin-top:5px;font-weight:600;">${selectedPrescription?.doctor_name}</div>
+                ${doctor?.specialization ? `<div style="font-size:12px;color:#666;">${doctor.specialization}</div>` : ''}
+              </div>
+            </div>
+            
+            ${footerText ? `<div class="footer">${footerText}</div>` : ''}
           </div>
-          ${content.innerHTML}
-          ${footerText ? `<p class="footer-text">${footerText}</p>` : ''}
         </body>
       </html>
     `);
     printWindow.document.close();
-    printWindow.print();
+    setTimeout(() => printWindow.print(), 500);
   };
 
   const resetForm = () => {
