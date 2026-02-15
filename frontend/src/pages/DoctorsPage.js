@@ -229,8 +229,25 @@ const DoctorsPage = () => {
               <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center">
-                      <Stethoscope className="w-7 h-7 text-emerald-600" />
+                    <div className="relative">
+                      {doctor.photo ? (
+                        <img src={doctor.photo} alt={doctor.name} className="w-14 h-14 rounded-full object-cover" />
+                      ) : (
+                        <div className="w-14 h-14 bg-emerald-100 rounded-full flex items-center justify-center">
+                          <Stethoscope className="w-7 h-7 text-emerald-600" />
+                        </div>
+                      )}
+                      {hasRole('admin') && (
+                        <label className="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center cursor-pointer hover:bg-blue-700 transition-colors">
+                          <Camera className="w-3 h-3 text-white" />
+                          <input
+                            type="file"
+                            className="hidden"
+                            accept="image/*"
+                            onChange={(e) => handlePhotoUpload(doctor.id, e)}
+                          />
+                        </label>
+                      )}
                     </div>
                     <div>
                       <h3 className="font-semibold text-slate-900 dark:text-white">{doctor.name}</h3>
