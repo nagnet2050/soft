@@ -20,6 +20,7 @@ const PrescriptionsPage = () => {
   const [prescriptions, setPrescriptions] = useState([]);
   const [patients, setPatients] = useState([]);
   const [doctors, setDoctors] = useState([]);
+  const [clinicSettings, setClinicSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [viewOpen, setViewOpen] = useState(false);
@@ -40,14 +41,16 @@ const PrescriptionsPage = () => {
 
   const fetchData = async () => {
     try {
-      const [prescriptionsRes, patientsRes, doctorsRes] = await Promise.all([
+      const [prescriptionsRes, patientsRes, doctorsRes, settingsRes] = await Promise.all([
         axios.get(`${API_URL}/api/prescriptions`),
         axios.get(`${API_URL}/api/patients`),
-        axios.get(`${API_URL}/api/doctors`)
+        axios.get(`${API_URL}/api/doctors`),
+        axios.get(`${API_URL}/api/settings/clinic`)
       ]);
       setPrescriptions(prescriptionsRes.data);
       setPatients(patientsRes.data);
       setDoctors(doctorsRes.data);
+      setClinicSettings(settingsRes.data);
     } catch (error) {
       toast.error(t('error'));
     } finally {
