@@ -89,3 +89,17 @@
 - POST `/api/settings/clinic/logo` - رفع شعار العيادة
 - POST `/api/doctors/{id}/photo` - رفع صورة الطبيب
 - GET/PUT `/api/users/{id}/permissions` - صلاحيات المستخدم
+
+---
+## التحديث الثالث (2025-12-19)
+
+### إصلاح مشكلة الشعار في صفحة تسجيل الدخول:
+- **المشكلة**: كان الشعار واسم العيادة لا يظهران في صفحة تسجيل الدخول لأن نقطة `/api/settings/clinic` تتطلب مصادقة
+- **الحل**: إنشاء نقطة API عامة `/api/public/clinic-info` لا تتطلب مصادقة
+
+### APIs المضافة:
+- GET `/api/public/clinic-info` - معلومات العيادة العامة (بدون مصادقة) - للاستخدام في صفحة تسجيل الدخول
+
+### الملفات المعدلة:
+- `backend/server.py` - إضافة نقطة `/api/public/clinic-info`
+- `frontend/src/pages/LoginPage.js` - تحديث استدعاء API لاستخدام النقطة العامة الجديدة
