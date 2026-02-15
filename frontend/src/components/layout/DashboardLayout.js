@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -21,11 +22,31 @@ import {
   Activity
 } from 'lucide-react';
 
+const API_URL = process.env.REACT_APP_BACKEND_URL;
+
 const DashboardLayout = () => {
   const { user, logout } = useAuth();
   const { t, language, toggleLanguage, direction } = useLanguage();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [clinicSettings, setClinicSettings] = useState(null);
+
+  useEffect(() => {
+    fetchClinicSettings();
+  }, []);
+
+  const fetchClinicSettings = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/api/settings/clinic`);
+      setClinicSettings(response.data);
+    } catch (error) {
+      console.log('Using default settings');
+    }
+  };
+
+  const clinicName = language === 'ar' 
+    ? (clinicSettings?.name_ar || t('appName'))
+    : (clinicSettings?.name || t('appName'));
 
   const handleLogout = () => {
     logout();
