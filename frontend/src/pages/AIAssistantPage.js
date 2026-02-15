@@ -17,7 +17,7 @@ const AIAssistantPage = () => {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [patients, setPatients] = useState([]);
-  const [selectedPatient, setSelectedPatient] = useState('');
+  const [selectedPatient, setSelectedPatient] = useState('none');
   const scrollRef = useRef(null);
 
   useEffect(() => {
