@@ -108,6 +108,24 @@ const DoctorsPage = () => {
     }
   };
 
+  const handlePhotoUpload = async (doctorId, e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      await axios.post(`${API_URL}/api/doctors/${doctorId}/photo`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      toast.success(language === 'ar' ? 'تم رفع الصورة' : 'Photo uploaded');
+      fetchDoctors();
+    } catch (error) {
+      toast.error(t('error'));
+    }
+  };
+
   const handleEdit = (doctor) => {
     setSelectedDoctor(doctor);
     setFormData({
