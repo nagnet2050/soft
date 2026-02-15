@@ -1015,6 +1015,156 @@ async def get_financial_report(
 async def root():
     return {"message": "ShifaFlow Clinic Management System API", "version": "1.0.0"}
 
+# ==================== CLINIC SETTINGS ROUTES ====================
+
+@api_router.get("/settings/clinic")
+async def get_clinic_settings(current_user: dict = Depends(get_current_user)):
+    settings = await db.clinic_settings.find_one({"id": "clinic_settings"}, {"_id": 0})
+    if not settings:
+        # Return default settings
+        default_settings = ClinicSettings()
+        return default_settings.model_dump()
+    return settings
+
+@api_router.put("/settings/clinic")
+async def update_clinic_settings(settings: ClinicSettingsUpdate, current_user: dict = Depends(require_roles(UserRole.ADMIN))):
+    update_data = {k: v for k, v in settings.model_dump().items() if v is not None}
+    update_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    
+    await db.clinic_settings.update_one(
+        {"id": "clinic_settings"},
+        {"$set": update_data},
+        upsert=True
+    )
+    
+    updated = await db.clinic_settings.find_one({"id": "clinic_settings"}, {"_id": 0})
+    return updated
+
+@api_router.post("/settings/clinic/logo")
+async def upload_clinic_logo(
+    file: UploadFile = File(...),
+    current_user: dict = Depends(require_roles(UserRole.ADMIN))
+):
+    content = await file.read()
+    logo_data = base64.b64encode(content).decode('utf-8')
+    logo_url = f"data:{file.content_type};base64,{logo_data}"
+    
+    await db.clinic_settings.update_one(
+        {"id": "clinic_settings"},
+        {"$set": {"logo": logo_url, "updated_at": datetime.now(timezone.utc).isoformat()}},
+        upsert=True
+    )
+    
+    return {"message": "Logo uploaded successfully", "logo": logo_url}
+
+# ==================== DOCTOR PHOTO ROUTES ====================
+
+@api_router.post("/doctors/{doctor_id}/photo")
+async def upload_doctor_photo(
+    doctor_id: str,
+    file: UploadFile = File(...),
+    current_user: dict = Depends(require_roles(UserRole.ADMIN))
+):
+    doctor = await db.doctors.find_one({"id": doctor_id}, {"_id": 0})
+    if not doctor:
+        raise HTTPException(status_code=404, detail="Doctor not found")
+    
+    content = await file.read()
+    photo_data = base64.b64encode(content).decode('utf-8')
+    photo_url = f"data:{file.content_type};base64,{photo_data}"
+    
+    await db.doctors.update_one({"id": doctor_id}, {"$set": {"photo": photo_url}})
+    
+    return {"message": "Photo uploaded successfully", "photo": photo_url}
+
+# ==================== USER PERMISSIONS ROUTES ====================
+
+def get_default_permissions(role: str) -> dict:
+    permissions = {
+        "admin": {
+            "can_manage_patients": True,
+            "can_manage_doctors": True,
+            "can_manage_appointments": True,
+            "can_manage_prescriptions": True,
+            "can_manage_inventory": True,
+            "can_manage_finance": True,
+            "can_use_ai": True,
+            "can_manage_users": True,
+            "can_view_reports": True
+        },
+        "doctor": {
+            "can_manage_patients": True,
+            "can_manage_doctors": False,
+            "can_manage_appointments": True,
+            "can_manage_prescriptions": True,
+            "can_manage_inventory": False,
+            "can_manage_finance": False,
+            "can_use_ai": True,
+            "can_manage_users": False,
+            "can_view_reports": True
+        },
+        "receptionist": {
+            "can_manage_patients": True,
+            "can_manage_doctors": False,
+            "can_manage_appointments": True,
+            "can_manage_prescriptions": False,
+            "can_manage_inventory": False,
+            "can_manage_finance": True,
+            "can_use_ai": False,
+            "can_manage_users": False,
+            "can_view_reports": False
+        },
+        "accountant": {
+            "can_manage_patients": False,
+            "can_manage_doctors": False,
+            "can_manage_appointments": False,
+            "can_manage_prescriptions": False,
+            "can_manage_inventory": True,
+            "can_manage_finance": True,
+            "can_use_ai": False,
+            "can_manage_users": False,
+            "can_view_reports": True
+        }
+    }
+    return permissions.get(role, permissions["receptionist"])
+
+@api_router.get("/users/{user_id}/permissions")
+async def get_user_permissions(user_id: str, current_user: dict = Depends(get_current_user)):
+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Check for custom permissions
+    custom_permissions = await db.user_permissions.find_one({"user_id": user_id}, {"_id": 0})
+    
+    if custom_permissions:
+        return custom_permissions
+    
+    # Return default permissions based on role
+    return {"user_id": user_id, **get_default_permissions(user["role"])}
+
+@api_router.put("/users/{user_id}/permissions")
+async def update_user_permissions(
+    user_id: str,
+    permissions: UserPermissions,
+    current_user: dict = Depends(require_roles(UserRole.ADMIN))
+):
+    user = await db.users.find_one({"id": user_id}, {"_id": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    perm_data = permissions.model_dump()
+    perm_data["user_id"] = user_id
+    perm_data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    
+    await db.user_permissions.update_one(
+        {"user_id": user_id},
+        {"$set": perm_data},
+        upsert=True
+    )
+    
+    return {"message": "Permissions updated successfully", **perm_data}
+
 # Include router and middleware
 app.include_router(api_router)
 
