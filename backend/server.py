@@ -1015,6 +1015,24 @@ async def get_financial_report(
 async def root():
     return {"message": "ShifaFlow Clinic Management System API", "version": "1.0.0"}
 
+# ==================== PUBLIC ROUTES (NO AUTH REQUIRED) ====================
+
+@api_router.get("/public/clinic-info")
+async def get_public_clinic_info():
+    """Public endpoint to get clinic name and logo for login page - no auth required"""
+    settings = await db.clinic_settings.find_one({"id": "clinic_settings"}, {"_id": 0})
+    if not settings:
+        return {
+            "name": "ShifaFlow Clinic",
+            "name_ar": "عيادة شفاء فلو",
+            "logo": None
+        }
+    return {
+        "name": settings.get("name", "ShifaFlow Clinic"),
+        "name_ar": settings.get("name_ar", "عيادة شفاء فلو"),
+        "logo": settings.get("logo")
+    }
+
 # ==================== CLINIC SETTINGS ROUTES ====================
 
 @api_router.get("/settings/clinic")

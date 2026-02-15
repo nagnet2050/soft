@@ -33,7 +33,8 @@ const LoginPage = () => {
 
   const fetchClinicSettings = async () => {
     try {
-      const response = await axios.get(`${API_URL}/api/settings/clinic`);
+      // Use public endpoint that doesn't require authentication
+      const response = await axios.get(`${API_URL}/api/public/clinic-info`);
       setClinicSettings(response.data);
     } catch (error) {
       console.log('Using default settings');
