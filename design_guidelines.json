@@ -1,0 +1,179 @@
+{
+  "brand_identity": {
+    "name": "ShifaFlow (Concept Name)",
+    "archetype": "Clinical Precision",
+    "emotional_tone": "Trustworthy, Efficient, Calm, Sterile but Caring",
+    "visual_mood": "High-contrast cleanliness, deep royal blues for authority, emerald greens for wellness, ample whitespace.",
+    "theme_strategy": "Light Mode Default (Sterile Medical), Dark Mode Optional (Radiology/Night Shift)",
+    "banned_elements": [
+      "Generic Teal (#1B93A4) as primary",
+      "Soft, low-contrast shadows",
+      "Gradient text on essential data",
+      "Center-aligned dashboard widgets"
+    ]
+  },
+  "typography": {
+    "primary_font": "Cairo",
+    "secondary_font": "Inter",
+    "font_loading_instruction": "Use Google Fonts for Cairo. Add to index.css: @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&family=Inter:wght@300..800&display=swap');",
+    "usage_rules": {
+      "headings": {
+        "family": "Cairo, sans-serif",
+        "weights": ["700 (Bold)", "800 (ExtraBold)"],
+        "tracking": "tracking-tight",
+        "letter_spacing": "-0.02em"
+      },
+      "body": {
+        "family": "Cairo, Inter, sans-serif",
+        "weights": ["400 (Regular)", "500 (Medium)"],
+        "leading": "leading-relaxed"
+      },
+      "numbers_data": {
+        "family": "Inter, sans-serif",
+        "feature_settings": "'tnum' (tabular nums)"
+      }
+    }
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "DEFAULT": "#2563EB",
+        "foreground": "#FFFFFF",
+        "description": "Royal Blue (Tailwind blue-600) - Authority & Trust"
+      },
+      "secondary": {
+        "DEFAULT": "#10B981",
+        "foreground": "#FFFFFF",
+        "description": "Medical Emerald (Tailwind emerald-500) - Success & Wellness"
+      },
+      "accent": {
+        "DEFAULT": "#F59E0B",
+        "foreground": "#FFFFFF",
+        "description": "Amber (Tailwind amber-500) - Warnings/Attention"
+      },
+      "destructive": {
+        "DEFAULT": "#EF4444",
+        "foreground": "#FFFFFF",
+        "description": "Red (Tailwind red-500) - Critical/Errors"
+      },
+      "background": {
+        "light": "#F8FAFC",
+        "dark": "#020617"
+      },
+      "surface": {
+        "light": "#FFFFFF",
+        "dark": "#0F172A"
+      },
+      "border": {
+        "light": "#E2E8F0",
+        "dark": "#1E293B"
+      }
+    },
+    "gradients": {
+      "marketing_hero": "bg-gradient-to-br from-blue-600 to-emerald-600",
+      "subtle_surface": "bg-gradient-to-b from-white to-slate-50"
+    }
+  },
+  "layout_strategies": {
+    "rtl_support": {
+      "instruction": "All layouts must support RTL. Use logical properties (ms-, me-, ps-, pe-) or Tailwind's rtl: prefixes.",
+      "sidebar": "Fixed width (250px). Left side in LTR, Right side in RTL.",
+      "grid_flow": "Charts and tables must reverse direction in RTL."
+    },
+    "dashboard_grid": {
+      "type": "Bento Grid Mode B (High Density)",
+      "gap": "gap-4 or gap-6",
+      "padding": "p-6 or p-8",
+      "card_style": "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-xl"
+    },
+    "spacing_scale": {
+      "container_padding": "p-6 md:p-8 lg:p-12",
+      "internal_card_padding": "p-5 or p-6",
+      "section_gap": "gap-8"
+    }
+  },
+  "components": {
+    "library": "shadcn/ui",
+    "customizations": {
+      "Button": {
+        "default": "h-10 px-6 rounded-lg font-medium transition-transform active:scale-95",
+        "primary": "bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg shadow-blue-500/20",
+        "secondary": "bg-white border border-slate-200 hover:bg-slate-50 text-slate-900"
+      },
+      "Card": {
+        "base": "rounded-xl border border-slate-200 shadow-sm bg-white overflow-hidden",
+        "header": "p-6 pb-2 border-b border-slate-100",
+        "content": "p-6"
+      },
+      "Input": {
+        "base": "h-11 rounded-lg border-slate-200 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-blue-500/20 transition-all"
+      },
+      "Badge": {
+        "base": "rounded-md px-2.5 py-0.5 font-semibold text-xs tracking-wide uppercase",
+        "success": "bg-emerald-100 text-emerald-700 border border-emerald-200",
+        "warning": "bg-amber-100 text-amber-700 border border-amber-200"
+      }
+    }
+  },
+  "images": {
+    "hero_login": {
+      "url": "https://images.unsplash.com/photo-1758691462126-2ee47c8bf9e7?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "alt": "Doctor consulting with patients in a modern office",
+      "category": "Login/Landing"
+    },
+    "doctor_portrait": {
+      "url": "https://images.unsplash.com/photo-1758691463393-a2aa9900af8a?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "alt": "Professional doctor smiling",
+      "category": "Avatar/Profile"
+    },
+    "lab_tech": {
+      "url": "https://images.pexels.com/photos/8442027/pexels-photo-8442027.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "alt": "Modern laboratory equipment",
+      "category": "Dashboard Widget/Feature"
+    },
+    "hospital_exterior": {
+      "url": "https://images.unsplash.com/photo-1769698678497-c41f0ab47c3e?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "alt": "Modern medical centre building",
+      "category": "About/Contact"
+    }
+  },
+  "assets_instructions": {
+    "icons": {
+      "library": "lucide-react",
+      "style": "Stroke width 1.5px or 2px. Consistent sizing (w-5 h-5 for buttons, w-4 h-4 for meta data)."
+    },
+    "logo": {
+      "text": "ShifaFlow",
+      "icon": "Activity or Cross icon from Lucide"
+    }
+  },
+  "motion": {
+    "reduced_motion": "Respect prefers-reduced-motion",
+    "transitions": "transition-all duration-200 ease-in-out",
+    "micro_interactions": {
+      "hover_lift": "hover:-translate-y-0.5 transition-transform",
+      "button_press": "active:scale-95"
+    }
+  },
+  "universal_guidelines": {
+    "accessibility": "Ensure 4.5:1 contrast ratio. Use aria-labels for all icon-only buttons. Focus states must be visible (ring-2 ring-blue-500).",
+    "rtl_checklist": [
+      "Mirror margin/padding (ml -> ms, mr -> me)",
+      "Mirror icons (arrows, chevrons)",
+      "Test inputs for Arabic typing flow"
+    ],
+    "clean_design_rules": [
+      "Avoid 100% pure black text. Use slate-900.",
+      "Use 1px borders instead of heavy shadows for separation.",
+      "Group related data with 'subtle' background distinct from the main white/slate-950 background."
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Install 'lucide-react' if not present.",
+    "Add the Cairo font via Google Fonts import in index.css.",
+    "Configure Tailwind with the provided colors.",
+    "Ensure all components are responsive and RTL-compatible.",
+    "Use the provided image URLs for placeholders.",
+    "Prioritize the 'Bento' grid layout for the dashboard."
+  ]
+}
