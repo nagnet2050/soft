@@ -58,8 +58,8 @@ const AIAssistantPage = () => {
     try {
       const response = await axios.post(`${API_URL}/api/ai/assistant`, {
         message: input,
-        patient_id: selectedPatient || null,
-        context: selectedPatient ? `Patient context enabled` : null
+        patient_id: selectedPatient !== 'none' ? selectedPatient : null,
+        context: selectedPatient !== 'none' ? `Patient context enabled` : null
       });
 
       setMessages(prev => [...prev, {
