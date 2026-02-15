@@ -133,6 +133,7 @@ class DoctorBase(BaseModel):
     working_hours_start: str = "09:00"
     working_hours_end: str = "17:00"
     is_active: bool = True
+    photo: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class DoctorCreate(BaseModel):
@@ -146,6 +147,7 @@ class DoctorCreate(BaseModel):
     working_days: List[str] = []
     working_hours_start: str = "09:00"
     working_hours_end: str = "17:00"
+    photo: Optional[str] = None
 
 class DoctorUpdate(BaseModel):
     name: Optional[str] = None
@@ -159,6 +161,45 @@ class DoctorUpdate(BaseModel):
     working_hours_start: Optional[str] = None
     working_hours_end: Optional[str] = None
     is_active: Optional[bool] = None
+    photo: Optional[str] = None
+
+# Clinic Settings Models
+class ClinicSettings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = "clinic_settings"
+    name: str = "ShifaFlow Clinic"
+    name_ar: str = "عيادة شفاء فلو"
+    logo: Optional[str] = None
+    address: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    prescription_header: Optional[str] = None
+    prescription_footer: Optional[str] = None
+    currency: str = "EGP"
+    currency_symbol: str = "ج.م"
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ClinicSettingsUpdate(BaseModel):
+    name: Optional[str] = None
+    name_ar: Optional[str] = None
+    logo: Optional[str] = None
+    address: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    prescription_header: Optional[str] = None
+    prescription_footer: Optional[str] = None
+
+# User Permissions Model
+class UserPermissions(BaseModel):
+    can_manage_patients: bool = True
+    can_manage_doctors: bool = False
+    can_manage_appointments: bool = True
+    can_manage_prescriptions: bool = False
+    can_manage_inventory: bool = False
+    can_manage_finance: bool = False
+    can_use_ai: bool = False
+    can_manage_users: bool = False
+    can_view_reports: bool = False
 
 # Appointment Models
 class AppointmentStatus:
