@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { Button } from '../components/ui/button';
@@ -9,12 +10,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { toast } from 'sonner';
 import { Activity, Languages, Eye, EyeOff } from 'lucide-react';
 
+const API_URL = process.env.REACT_APP_BACKEND_URL;
+
 const LoginPage = () => {
   const { login, register } = useAuth();
   const { t, language, toggleLanguage, direction } = useLanguage();
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [clinicSettings, setClinicSettings] = useState(null);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -22,6 +26,19 @@ const LoginPage = () => {
     phone: '',
     role: 'receptionist'
   });
+
+  useEffect(() => {
+    fetchClinicSettings();
+  }, []);
+
+  const fetchClinicSettings = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/api/settings/clinic`);
+      setClinicSettings(response.data);
+    } catch (error) {
+      console.log('Using default settings');
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -41,6 +58,10 @@ const LoginPage = () => {
     }
   };
 
+  const clinicName = language === 'ar' 
+    ? (clinicSettings?.name_ar || t('appName'))
+    : (clinicSettings?.name || t('appName'));
+
   return (
     <div className="min-h-screen flex" dir={direction}>
       {/* Left side - Image */}
@@ -52,8 +73,12 @@ const LoginPage = () => {
           className="object-cover w-full h-full opacity-60"
         />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-white p-12">
-          <Activity className="w-20 h-20 mb-6" />
-          <h1 className="text-5xl font-bold mb-4">{t('appName')}</h1>
+          {clinicSettings?.logo ? (
+            <img src={clinicSettings.logo} alt="Clinic Logo" className="w-32 h-32 object-contain mb-6 bg-white/20 rounded-2xl p-4" />
+          ) : (
+            <Activity className="w-20 h-20 mb-6" />
+          )}
+          <h1 className="text-5xl font-bold mb-4">{clinicName}</h1>
           <p className="text-xl text-center opacity-90 max-w-md">
             {language === 'ar' 
               ? 'نظام متكامل لإدارة العيادات الطبية بأحدث التقنيات' 
